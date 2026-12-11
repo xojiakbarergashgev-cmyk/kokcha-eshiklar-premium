@@ -39,6 +39,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/fx.css?v=7">
+<link rel="stylesheet" href="assets/css/door3d.css?v=5">
 </head>
 <body data-page="home">
 <div id="site-header"></div>
@@ -71,6 +72,49 @@
     </div>
   </div>
   <div class="scroll-ind" data-i18n="hero.scroll"></div>
+</section>
+
+<!-- ESHIK TUZILISHI: 3D eshik o'rtasidan kesiladi, ochiladi, ichidagi X-to'r ko'rinadi, yana to'liq eshik -->
+<section class="sec d3-sec" id="eshik-tuzilish">
+  <div class="container d3-wrap">
+    <div class="d3-text">
+      <div class="eye rv" data-i18n="d3.eye"></div>
+      <h2 class="h2 rv" data-i18n="d3.title"></h2>
+      <ol class="d3-steps">
+        <li data-i18n="d3.s1"></li>
+        <li data-i18n="d3.s2"></li>
+        <li data-i18n="d3.s3"></li>
+        <li data-i18n="d3.s4"></li>
+        <li data-i18n="d3.s5"></li>
+      </ol>
+      <p class="d3-note" data-i18n="d3.note"></p>
+      <button type="button" class="d3-replay"><span data-i18n="d3.replay"></span> ↻</button>
+    </div>
+    <div class="d3-stage">
+      <div class="d3-floor"></div>
+      <div class="d3-tilt">
+        <div class="d3-rig">
+            <div class="d3-half l">
+              <i class="front"><span class="d3-face"></span></i>
+              <i class="back"><span class="d3-face"></span></i>
+              <i class="core"><span class="d3-core-glass"></span></i>
+              <i class="side l"></i><i class="side r cut"></i>
+              <i class="cap t"></i><i class="cap b"></i>
+            </div>
+            <div class="d3-half r">
+              <i class="front"><span class="d3-face"></span></i>
+              <i class="back"><span class="d3-face"></span></i>
+              <i class="core"><span class="d3-core-glass"></span></i>
+              <i class="side l cut"></i><i class="side r"></i>
+              <i class="cap t"></i><i class="cap b"></i>
+            </div>
+          <i class="d3-whole"><span class="d3-face"></span></i>
+          <span class="d3-cutline"></span>
+        </div>
+      </div>
+      <div class="d3-cap"></div>
+    </div>
+  </div>
 </section>
 
 <!-- ISHLAB CHIQARISH ANIMATSIYASI: MDF kesish → X to'r → 2-qatlam → frezer naqsh → bo'yoq -->
@@ -487,6 +531,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="assets/js/fx.js?v=7"></script>
+<script src="assets/js/door3d.js?v=3"></script>
 <script>(function(){var t=document.querySelector("[data-pin-do]");if(!t)return;var go=function(){if(window._pinLoaded)return;window._pinLoaded=1;var s=document.createElement("script");s.async=1;s.src="https://assets.pinterest.com/js/pinit.js";document.body.appendChild(s)};if(!("IntersectionObserver" in window))return go();new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:"800px 0px"}).observe(t)})();</script>
 </body>
 </html>

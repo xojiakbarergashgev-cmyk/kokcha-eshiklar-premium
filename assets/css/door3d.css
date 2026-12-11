@@ -1,0 +1,83 @@
+/* Eshik tuzilishi: 3D eshik bo'yiga, teng o'rtasidan kesiladi; kesilgan yarmi oldinga keladi (kesimida X-to'r),
+   so'ng shu yarmi ikkiga bo'linadi (qoplamalar ajraladi, ichida X-to'r) va yana to'liq eshikka qaytadi */
+.d3-sec { background: linear-gradient(180deg, var(--ivory, #f4ecdf), var(--paper, #fbf7f0)); overflow: hidden; }
+.d3-wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(30px, 5vw, 80px); align-items: center; }
+.d3-steps { list-style: none; margin: 30px 0 26px; counter-reset: s; }
+.d3-steps li { display: flex; gap: 16px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line, #ebe1d0); color: var(--muted, #8b7e70); font-size: 15px; transition: color .4s; }
+.d3-steps li::before { counter-increment: s; content: "0" counter(s); font-family: var(--serif); font-style: italic; font-size: 20px; color: rgba(195, 155, 82, .45); min-width: 26px; transition: color .4s; }
+.d3-steps li.on { color: var(--ink, #3a2a1e); }
+.d3-steps li.on::before { color: var(--gold, #c39b52); }
+.d3-note { color: var(--muted, #8b7e70); font-size: 14px; max-width: 420px; margin-bottom: 22px; }
+.d3-replay { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border: 1px solid var(--ink, #3a2a1e); background: none; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: background .3s, color .3s; }
+.d3-replay:hover { background: var(--ink, #3a2a1e); color: #fff; }
+
+/* sahna */
+.d3-stage { --tx: 0; --ty: 0; position: relative; height: min(76vh, 700px); display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 35%; }
+.d3-stage::before { content: ""; position: absolute; width: 70%; height: 70%; border-radius: 50%; background: radial-gradient(circle, rgba(195, 155, 82, .2), transparent 65%); }
+.d3-floor { position: absolute; bottom: 8%; left: 50%; width: 46%; height: 34px; translate: -50% 0; background: radial-gradient(ellipse, rgba(58, 42, 30, .28), transparent 70%); filter: blur(5px); }
+.d3-cap { position: absolute; left: 0; right: 0; bottom: 1%; text-align: center; font-family: var(--serif); font-size: clamp(20px, 2vw, 26px); color: var(--gold, #c39b52); min-height: 1.3em; }
+.d3-tilt { transform-style: preserve-3d; transform: rotateY(calc(var(--tx) * 1deg)) rotateX(calc(var(--ty) * 1deg)); }
+.d3-rig { --H: min(58vh, 540px); --W: calc(var(--H) * .44); --T: calc(var(--H) * .07); --w2: calc(var(--W) / 2);
+  --ry: 0; --rx: 0; --open: 0; --split: 0; --cut: 0; --cutO: 0;
+  position: relative; width: var(--W); height: var(--H); transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)); }
+
+/* ikki yarim: chap va o'ng (bo'yiga kesilgan) */
+.d3-half { position: absolute; top: 0; width: var(--w2); height: var(--H); transform-style: preserve-3d; }
+.d3-half.l { left: 0; transform-origin: 100% 50%; transform: translateX(calc(var(--open) * var(--W) * -.6)) rotateY(calc(var(--open) * 20deg)); }
+/* kesilgan yarmi oldinga keladi va kesimi (X-to'r) bizga qaraydi */
+.d3-half.r { left: var(--w2); transform-origin: 0 50%; transform: translateX(calc(var(--open) * var(--W) * -.12)) translateZ(calc(var(--open) * var(--W) * .3)) rotateY(calc(var(--open) * 64deg)); }
+.d3-half > i { position: absolute; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.d3-half .front, .d3-half .back, .d3-half .core { left: 0; top: 0; width: var(--w2); height: var(--H); }
+/* yarmi ikkiga bo'linadi: old qoplama oldinga, orqa qoplama orqaga ketadi */
+.d3-half .front { transform: translateZ(calc(var(--T) / 2)); }
+.d3-half.r .front { transform: translateZ(calc(var(--T) / 2 + var(--split) * var(--T) * 2.4)); }
+.d3-half .back { transform: rotateY(180deg) translateZ(calc(var(--T) / 2)); }
+.d3-half.r .back { transform: rotateY(180deg) translateZ(calc(var(--T) / 2 + var(--split) * var(--T) * 2.4)); }
+.d3-half.r .front { opacity: calc(1 - var(--split) * .35); }
+
+/* eshik yuzi: oq, o'rtasida "stadion" shaklidagi qovurg'ali oyna */
+.d3-face { position: absolute; top: 0; width: var(--W); height: var(--H); background: linear-gradient(90deg, #e7e0d4, #f5f0e8 45%, #e5ddd0); box-shadow: inset 0 0 0 calc(var(--W) * .035) #efe9df, inset 0 0 0 calc(var(--W) * .04) rgba(0, 0, 0, .07); }
+.d3-half.l .d3-face { left: 0; }
+.d3-half.r .d3-face { left: calc(var(--w2) * -1); }
+.back .d3-face { transform: scaleX(-1); }
+.d3-half.l .back .d3-face { left: calc(var(--w2) * -1); }
+.d3-half.r .back .d3-face { left: 0; }
+.d3-face::before { content: ""; position: absolute; left: 17%; right: 17%; top: 9%; bottom: 9%; border-radius: 999px;
+  background: linear-gradient(115deg, rgba(255, 255, 255, .16), transparent 38%, transparent 70%, rgba(255, 255, 255, .06)), repeating-linear-gradient(90deg, #1c1a18 0 2px, #34302c 2px 5px);
+  box-shadow: 0 0 0 calc(var(--W) * .028) #ebe5da, 0 0 0 calc(var(--W) * .034) rgba(0, 0, 0, .12), inset 0 0 18px rgba(0, 0, 0, .5); }
+.d3-face::after { content: ""; position: absolute; left: 6%; top: 53%; width: 15%; height: 1.1%; border-radius: 3px; background: linear-gradient(#e2e2e2, #8d8d8d); box-shadow: 0 2px 4px rgba(0, 0, 0, .25); }
+
+/* ichki X-to'r karkas (qoplamalar orasida) */
+.d3-half .core { transform: translateZ(0); background:
+  repeating-linear-gradient(45deg, transparent 0 calc(var(--W) * .085), #7b5536 calc(var(--W) * .085) calc(var(--W) * .1)),
+  repeating-linear-gradient(-45deg, transparent 0 calc(var(--W) * .085), #7b5536 calc(var(--W) * .085) calc(var(--W) * .1)),
+  #dcbb8f; box-shadow: inset 0 0 0 calc(var(--W) * .06) #b48a5d, inset 0 0 0 calc(var(--W) * .065) #7b5536; }
+.d3-core-glass { position: absolute; top: 9%; height: 82%; width: calc(var(--W) * .66); border-radius: 999px; background: #2a2724; box-shadow: 0 0 0 calc(var(--W) * .045) #b48a5d, 0 0 0 calc(var(--W) * .05) #7b5536; }
+.d3-half.l .d3-core-glass { left: calc(var(--W) * .17); }
+.d3-half.r .d3-core-glass { left: calc(var(--W) * .17 - var(--w2)); }
+
+/* yon tomonlar: tashqi cheti oq; kesilgan tomoni — qoplama + X-to'r kesimi (chizmadagi XXXX tasma) */
+.d3-half .side { top: 0; left: calc((var(--w2) - var(--T)) / 2); width: var(--T); height: var(--H); background: linear-gradient(90deg, #ddd5c7, #ece6dc 50%, #d8d0c2); }
+.d3-half .side.l { transform: rotateY(-90deg) translateZ(calc(var(--w2) / 2)); }
+.d3-half .side.r { transform: rotateY(90deg) translateZ(calc(var(--w2) / 2)); }
+.d3-half .side.cut { background:
+  linear-gradient(90deg, #f3eee6 0 14%, #b48a5d 14% 17%, transparent 17% 83%, #b48a5d 83% 86%, #f3eee6 86%),
+  repeating-linear-gradient(60deg, transparent 0 calc(var(--T) * .22), #7b5536 calc(var(--T) * .22) calc(var(--T) * .28)),
+  repeating-linear-gradient(-60deg, transparent 0 calc(var(--T) * .22), #7b5536 calc(var(--T) * .22) calc(var(--T) * .28)), #dcbb8f; }
+.d3-half .cap { left: 0; top: calc((var(--H) - var(--T)) / 2); width: var(--w2); height: var(--T); background: linear-gradient(#ddd5c7, #ece6dc); }
+.d3-half .cap.t { transform: rotateX(90deg) translateZ(calc(var(--H) / 2)); }
+.d3-half .cap.b { transform: rotateX(-90deg) translateZ(calc(var(--H) / 2)); }
+
+/* to'liq holatda yaxlit old yuza (o'rtadagi chok ko'rinmaydi) */
+.d3-whole { position: absolute; left: 0; top: 0; width: var(--W); height: var(--H); overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none;
+  transform: translateZ(calc(var(--T) / 2 + 1px)); opacity: clamp(0, calc(1 - var(--cutO) * 2 - var(--open) * 3), 1); }
+.d3-whole .d3-face { left: 0; }
+/* kesish chizig'i: tepadan pastga */
+.d3-cutline { position: absolute; top: -6%; height: 112%; left: calc(var(--w2) - 1px); width: 2px; background: linear-gradient(180deg, transparent, #ffd27a 10%, #fff3d0 50%, #ffd27a 90%, transparent); box-shadow: 0 0 14px 3px rgba(255, 196, 96, .7); transform-origin: center top; transform: translateZ(calc(var(--T) / 2 + 3px)) scaleY(var(--cut)); opacity: var(--cutO); pointer-events: none; }
+
+@media (max-width: 900px) {
+  .d3-wrap { grid-template-columns: minmax(0, 1fr); }
+  .d3-stage { height: 64vh; order: -1; }
+  .d3-rig { --H: min(48vh, 440px); }
+}
